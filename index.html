@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IELTS Errors">
+<title>IELTS — Лог ошибок</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+:root {
+  --paper: #F7F6F1;
+  --card: #FFFFFF;
+  --card2: #FBFAF8;
+  --ink: #1D292D;
+  --muted: #6C727A;
+  --line: #E2DFD8;
+  --teal: #2C6E6A;
+  --teal-d: #1D4E4B;
+  --teal-soft: #E2EDEB;
+  --amber: #C0712A;
+  --amber-soft: #F5EBD8;
+  --red: #C0392B;
+  --red-soft: #FDECEA;
+  --green: #27AE60;
+  --green-soft: #E8F8EE;
+  --blue: #2980B9;
+  --blue-soft: #E8F4FC;
+  --purple: #8E44AD;
+  --purple-soft: #F3E8FA;
+  --r: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+.wrap { max-width: 680px; margin: 0 auto; padding: 0 16px 80px; }
+
+/* HEADER */
+header { padding: 32px 0 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+header h1 { font-size: 24px; font-weight: 600; color: var(--ink); }
+header h1 span { color: var(--teal); }
+.add-btn {
+  background: var(--teal);
+  color: #fff;
+  border: none;
+  border-radius: var(--r);
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background .15s;
+}
+.add-btn:hover { background: var(--teal-d); }
+
+/* STATS */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; text-align: center; }
+.stat .val { font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 500; }
+.stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; letter-spacing: .04em; }
+.stat.s-total .val { color: var(--ink); }
+.stat.s-due .val { color: var(--amber); }
+.stat.s-learned .val { color: var(--green); }
+
+/* PROGRESS */
+.progress-wrap { margin-bottom: 20px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.progress-bar { height: 8px; background: var(--teal-soft); border-radius: 20px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--amber)); border-radius: 20px; transition: width .4s ease; }
+
+/* FILTERS */
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+.pill {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+  font-family: 'Inter', sans-serif;
+}
+.pill:hover { border-color: var(--teal); color: var(--teal); }
+.pill.active { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); font-weight: 600; }
+
+/* FLASHCARD */
+.card-area { min-height: 280px; }
+
+.flashcard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  cursor: pointer;
+  transition: box-shadow .15s, transform .1s;
+  position: relative;
+}
+.flashcard:hover { box-shadow: 0 4px 20px rgba(0,0,0,.07); }
+.flashcard:active { transform: scale(0.995); }
+
+.cat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  border-radius: 20px;
+  margin-bottom: 18px;
+}
+.badge-grammar   { background: var(--red-soft);    color: var(--red); }
+.badge-vocabulary{ background: var(--blue-soft);   color: var(--blue); }
+.badge-style     { background: var(--amber-soft);  color: var(--amber); }
+.badge-speaking  { background: var(--purple-soft); color: var(--purple); }
+.badge-structure { background: var(--green-soft);  color: var(--green); }
+
+.card-question { font-size: 16px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.card-question s { color: var(--red); text-decoration-color: var(--red); }
+.card-hint { font-size: 13px; color: var(--muted); }
+
+.card-answer { display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.card-answer.show { display: block; }
+.answer-correct { font-size: 16px; font-weight: 500; color: var(--green); margin-bottom: 8px; }
+.answer-rule { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+.flip-hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 18px; letter-spacing: .03em; }
+
+.card-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.card-counter { font-size: 12px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+.card-reps { font-size: 12px; color: var(--muted); }
+
+.rate-btns { display: flex; gap: 10px; margin-top: 16px; }
+.rate-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid;
+  transition: background .15s;
+  display: none;
+}
+.rate-btn.show { display: block; }
+.btn-again { border-color: var(--red); color: var(--red); background: transparent; }
+.btn-again:hover { background: var(--red-soft); }
+.btn-good  { border-color: var(--green); color: var(--green); background: transparent; }
+.btn-good:hover  { background: var(--green-soft); }
+
+/* DONE SCREEN */
+.done-screen { text-align: center; padding: 40px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.done-screen .ico { font-size: 52px; margin-bottom: 16px; }
+.done-screen h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.done-screen p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+.restart-btn {
+  background: var(--teal);
+  color: #fff;
+  border: none;
+  border-radius: var(--r);
+  padding: 11px 26px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+}
+.restart-btn:hover { background: var(--teal-d); }
+
+/* ALL ERRORS LIST */
+.section-title { font-size: 18px; font-weight: 600; margin: 32px 0 12px; color: var(--ink); }
+.error-list { display: flex; flex-direction: column; gap: 8px; }
+.error-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.error-item.learned { opacity: .5; }
+.error-content { flex: 1; }
+.error-wrong { font-size: 13px; color: var(--red); font-weight: 500; }
+.error-wrong s { text-decoration-color: var(--red); }
+.error-right { font-size: 13px; color: var(--green); font-weight: 500; margin-top: 2px; }
+.error-rule-text { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.error-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.del-btn {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+}
+.del-btn:hover { border-color: var(--red); color: var(--red); }
+.learned-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: none; }
+.error-item.learned .learned-dot { display: block; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 28px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(12px);
+  transition: transform .2s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal h2 { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; letter-spacing: .04em; text-transform: uppercase; }
+.form-group select,
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 10px 13px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--card2);
+  outline: none;
+  transition: border-color .15s;
+}
+.form-group select:focus,
+.form-group input:focus,
+.form-group textarea:focus { border-color: var(--teal); }
+.form-group textarea { resize: vertical; min-height: 80px; }
+.modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+.modal-btns button { flex: 1; padding: 11px; border-radius: var(--r); font-size: 14px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.btn-cancel { background: none; border: 1px solid var(--line); color: var(--muted); }
+.btn-cancel:hover { border-color: var(--ink); color: var(--ink); }
+.btn-save { background: var(--teal); border: none; color: #fff; }
+.btn-save:hover { background: var(--teal-d); }
+
+/* SESSION BADGE */
+.session-badge {
+  display: inline-block;
+  background: var(--green-soft);
+  color: var(--green);
+  border: 1px solid #c3e6cb;
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 480px) {
+  .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat .val { font-size: 20px; }
+  .flashcard { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>IELTS <span>Лог ошибок</span></h1>
+    <button class="add-btn" onclick="openModal()">+ Добавить ошибку</button>
+  </header>
+
+  <div class="stats-row">
+    <div class="stat s-total"><div class="val" id="statTotal">0</div><div class="lbl">всего</div></div>
+    <div class="stat s-due"><div class="val" id="statDue">0</div><div class="lbl">повторить</div></div>
+    <div class="stat s-learned"><div class="val" id="statLearned">0</div><div class="lbl">выучено</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Прогресс</span><span id="progressPct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div id="sessionBadgeWrap" style="display:none"><span class="session-badge" id="sessionBadge">0 выучено сегодня</span></div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="card-area" id="cardArea"></div>
+
+  <div class="section-title">Все ошибки</div>
+  <div class="error-list" id="errorList"></div>
+
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h2>Новая ошибка</h2>
+    <div class="form-group">
+      <label>Категория</label>
+      <select id="newCat">
+        <option value="grammar">Грамматика</option>
+        <option value="vocabulary">Лексика</option>
+        <option value="style">Стиль / Формальность</option>
+        <option value="structure">Структура</option>
+        <option value="speaking">Speaking</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Неправильно (ваша ошибка)</label>
+      <input type="text" id="newWrong" placeholder="напр. growing a plants">
+    </div>
+    <div class="form-group">
+      <label>Правильно</label>
+      <input type="text" id="newRight" placeholder="напр. growing plants">
+    </div>
+    <div class="form-group">
+      <label>Правило / объяснение</label>
+      <textarea id="newRule" placeholder="Почему это ошибка и как запомнить правило?"></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+      <button class="btn-save" onclick="saveError()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS = {all:'Все', grammar:'Грамматика', vocabulary:'Лексика', style:'Стиль', speaking:'Speaking', structure:'Структура'};
+const BADGE = {grammar:'badge-grammar', vocabulary:'badge-vocabulary', style:'badge-style', speaking:'badge-speaking', structure:'badge-structure'};
+const INTERVALS = [0, 1, 10, 1440, 4320, 14400]; // mins
+
+const DEFAULT_ERRORS = [
+  {id:1, cat:'grammar', wrong:'growing a plants', right:'growing plants', rule:'Неопределённый артикль "a" не используется с существительными во множественном числе.'},
+  {id:2, cat:'grammar', wrong:'steps that shown below', right:'steps shown below', rule:'Нужен причастный оборот "steps shown below" или полная форма "steps that are shown below".'},
+  {id:3, cat:'grammar', wrong:'our boss will decide it', right:'our boss decides it', rule:'В First Conditional придаточная часть после "if" использует Present Simple, не Future.'},
+  {id:4, cat:'grammar', wrong:'We could not to plan', right:'We cannot plan', rule:'После модального глагола инфинитив идёт без "to": could not plan, cannot plan.'},
+  {id:5, cat:'grammar', wrong:'start a conflicts', right:'start conflicts', rule:'"Conflicts" — множественное число, артикль "a" не нужен.'},
+  {id:6, cat:'grammar', wrong:'when I were at school', right:'when I was at school', rule:'С "I" глагол to be в прошедшем — "was". "Were" только в условном наклонении (If I were…).'},
+  {id:7, cat:'vocabulary', wrong:'young persons', right:'young people / individuals', rule:'"Persons" — юридический термин. В академическом тексте: people, individuals.'},
+  {id:8, cat:'style', wrong:'It is a very dark time.', right:'This represents a particularly challenging period.', rule:'Слишком эмоционально. Академический IELTS требует нейтрального формального языка.'},
+  {id:9, cat:'style', wrong:'It is obvious-nothing.', right:'This is clearly insufficient without savings.', rule:'Разговорная конструкция недопустима. Выразите мысль полным академическим предложением.'},
+  {id:10, cat:'style', wrong:'Actually, this is not the end', right:'Furthermore, the process continues…', rule:'"Actually" — разговорное. В академическом тексте: Furthermore, Moreover, Additionally.'},
+  {id:11, cat:'style', wrong:'I can tell you that…', right:'It is evident that… / Research suggests that…', rule:'Прямое обращение к читателю недопустимо в Academic Writing. Используйте безличные конструкции.'},
+  {id:12, cat:'vocabulary', wrong:'dark time', right:'turbulent period / challenging era', rule:'"Dark time" — разговорное и эмоциональное. В академическом тексте: turbulent period, challenging era.'},
+  {id:13, cat:'vocabulary', wrong:'in their queue', right:'in turn', rule:'Дословный перевод с русского. По-английски: in turn, subsequently, consequently.'},
+  {id:14, cat:'structure', wrong:'Один абзац = 5 разных идей', right:'Один абзац = одна идея + пример + вывод', rule:'Task 2: Topic sentence → Evidence → Explanation → Link. Одна идея на параграф.'},
+  {id:15, cat:'speaking', wrong:'"Hmm" ×7, "I guess" ×9, "maybe" ×3', right:'"That\'s an interesting question…" / "Let me think about that…"', rule:'Филлеры снижают беглость. Замените академическими мостами, которые дают время подумать.'},
+  {id:16, cat:'speaking', wrong:'Скорость 56–62 слова/мин', right:'Цель: 120–150 слов/мин', rule:'Тренируйтесь читать вслух на скорость 5 минут ежедневно. Медленная речь = поиск слов.'},
+  {id:17, cat:'structure', wrong:'such as me or you', right:'such as students or working professionals', rule:'Личные местоимения в эссе недопустимы. Используйте конкретные группы людей.'},
+  {id:18, cat:'vocabulary', wrong:'good', right:'beneficial / advantageous / favourable', rule:'"Good" — уровень A2. В IELTS 7+: beneficial, advantageous, favourable, constructive.'},
+  {id:19, cat:'vocabulary', wrong:'important', right:'essential / crucial / significant', rule:'"Important" — B1. Повысьте уровень: essential, crucial, significant, pivotal, paramount.'},
+  {id:20, cat:'vocabulary', wrong:'easy', right:'effortless / straightforward / uncomplicated', rule:'"Easy" — A1. Альтернативы: effortless, straightforward, uncomplicated, accessible.'},
+];
+
+let errors = [];
+let srsState = {};
+let filter = 'all';
+let queue = [];
+let current = null;
+let flipped = false;
+let sessionLearned = 0;
+let nextId = 100;
+
+function loadData() {
+  try {
+    const e = localStorage.getItem('ielts_errors_data');
+    const s = localStorage.getItem('ielts_errors_srs');
+    const n = localStorage.getItem('ielts_errors_nextid');
+    errors = e ? JSON.parse(e) : JSON.parse(JSON.stringify(DEFAULT_ERRORS));
+    srsState = s ? JSON.parse(s) : {};
+    nextId = n ? parseInt(n) : 100;
+  } catch(_) {
+    errors = JSON.parse(JSON.stringify(DEFAULT_ERRORS));
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('ielts_errors_data', JSON.stringify(errors));
+    localStorage.setItem('ielts_errors_srs', JSON.stringify(srsState));
+    localStorage.setItem('ielts_errors_nextid', String(nextId));
+  } catch(_) {}
+}
+
+function getSRS(id) {
+  return srsState[id] || {interval:0, due:0, reps:0, learned:false};
+}
+
+function isDue(id) { return getSRS(id).due <= Date.now(); }
+function isLearned(id) { return getSRS(id).learned; }
+
+function markAgain(id) {
+  const s = getSRS(id);
+  srsState[id] = {...s, interval:0, due:Date.now()+60000, reps:0, learned:false};
+  saveData();
+}
+
+function markGood(id) {
+  const s = getSRS(id);
+  const next = Math.min(s.reps+1, INTERVALS.length-1);
+  const mins = INTERVALS[next];
+  const learned = next >= 4;
+  srsState[id] = {...s, interval:mins, due:Date.now()+mins*60000, reps:next, learned};
+  if (learned && !s.learned) sessionLearned++;
+  saveData();
+}
+
+function buildQueue() {
+  const pool = filter==='all' ? errors : errors.filter(e=>e.cat===filter);
+  queue = pool.filter(e=>isDue(e.id) && !isLearned(e.id));
+  if (!queue.length) {
+    queue = pool.filter(e=>!isLearned(e.id)).slice(0,5);
+    queue.forEach(e=>{ if(!srsState[e.id]) srsState[e.id]={interval:0,due:0,reps:0,learned:false}; });
+  }
+}
+
+function updateStats() {
+  const total = errors.length;
+  const learned = errors.filter(e=>isLearned(e.id)).length;
+  const due = errors.filter(e=>isDue(e.id)&&!isLearned(e.id)).length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statDue').textContent = due;
+  document.getElementById('statLearned').textContent = learned;
+  const pct = total ? Math.round(learned/total*100) : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressPct').textContent = pct+'%';
+  const sb = document.getElementById('sessionBadgeWrap');
+  sb.style.display = sessionLearned>0 ? 'block' : 'none';
+  document.getElementById('sessionBadge').textContent = sessionLearned+' выучено сегодня';
+}
+
+function renderFilters() {
+  document.getElementById('filters').innerHTML = Object.entries(CATS).map(([k,v])=>
+    `<button class="pill${filter===k?' active':''}" onclick="setFilter('${k}')">${v}</button>`
+  ).join('');
+}
+
+function setFilter(f) {
+  filter = f;
+  buildQueue();
+  renderFilters();
+  showNext();
+  updateStats();
+}
+
+function showNext() {
+  const el = document.getElementById('cardArea');
+  if (!queue.length) {
+    el.innerHTML = `<div class="done-screen">
+      <div class="ico">🎉</div>
+      <h3>Все карточки пройдены!</h3>
+      <p>Возвращайтесь позже — интервальное повторение<br>само напомнит, когда нужно повторить.</p>
+      <button class="restart-btn" onclick="resetAll()">Повторить всё заново</button>
+    </div>`;
+    return;
+  }
+  current = queue.shift();
+  flipped = false;
+  const e = current;
+  const s = getSRS(e.id);
+  const badgeClass = BADGE[e.cat]||'badge-grammar';
+  const catLabel = CATS[e.cat]||e.cat;
+  el.innerHTML = `
+    <div class="card-nav" style="margin-bottom:8px">
+      <span class="card-counter">Осталось: ${queue.length+1}</span>
+      <span class="card-reps" style="font-size:12px;color:var(--muted)">Повторений: ${s.reps}</span>
+    </div>
+    <div class="flashcard" id="fc" onclick="flipCard()">
+      <span class="cat-badge ${badgeClass}">${catLabel}</span>
+      <div class="card-question">Исправьте: <s>${e.wrong}</s></div>
+      <div class="card-hint">Подумайте, как это исправить…</div>
+      <div class="card-answer" id="cardAnswer">
+        <div class="answer-correct">✓ ${e.right}</div>
+        <div class="answer-rule">${e.rule}</div>
+      </div>
+      <div class="flip-hint" id="flipHint">Нажмите, чтобы увидеть ответ</div>
+    </div>
+    <div class="rate-btns">
+      <button class="rate-btn btn-again" id="btnAgain" onclick="rateCard(false)">✗ Не знала</button>
+      <button class="rate-btn btn-good"  id="btnGood"  onclick="rateCard(true)">✓ Знала!</button>
+    </div>`;
+}
+
+function flipCard() {
+  if (flipped) return;
+  flipped = true;
+  document.getElementById('cardAnswer').classList.add('show');
+  document.getElementById('flipHint').style.display = 'none';
+  document.getElementById('btnAgain').classList.add('show');
+  document.getElementById('btnGood').classList.add('show');
+}
+
+function rateCard(good) {
+  if (!current) return;
+  good ? markGood(current.id) : markAgain(current.id);
+  buildQueue();
+  updateStats();
+  renderErrorList();
+  showNext();
+}
+
+function resetAll() {
+  errors.forEach(e=>{ srsState[e.id]={interval:0,due:0,reps:0,learned:false}; });
+  sessionLearned = 0;
+  saveData();
+  buildQueue();
+  updateStats();
+  renderErrorList();
+  showNext();
+}
+
+function renderErrorList() {
+  const pool = filter==='all' ? errors : errors.filter(e=>e.cat===filter);
+  document.getElementById('errorList').innerHTML = pool.map(e=>{
+    const learned = isLearned(e.id);
+    const badgeClass = BADGE[e.cat]||'badge-grammar';
+    const catLabel = CATS[e.cat]||e.cat;
+    return `<div class="error-item${learned?' learned':''}">
+      <div class="error-content">
+        <span class="cat-badge ${badgeClass}" style="margin-bottom:6px">${catLabel}</span>
+        <div class="error-wrong">✗ ${e.wrong}</div>
+        <div class="error-right">✓ ${e.right}</div>
+        <div class="error-rule-text">${e.rule}</div>
+      </div>
+      <div class="error-actions">
+        <div class="learned-dot" title="Выучено"></div>
+        <button class="del-btn" onclick="deleteError(${e.id})" title="Удалить">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteError(id) {
+  if (!confirm('Удалить эту карточку?')) return;
+  errors = errors.filter(e=>e.id!==id);
+  delete srsState[id];
+  saveData();
+  buildQueue();
+  updateStats();
+  renderErrorList();
+  if (current && current.id===id) showNext();
+}
+
+/* MODAL */
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('newWrong').focus();
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.getElementById('newWrong').value='';
+  document.getElementById('newRight').value='';
+  document.getElementById('newRule').value='';
+}
+function closeModalOutside(e) {
+  if (e.target===document.getElementById('modalOverlay')) closeModal();
+}
+function saveError() {
+  const cat   = document.getElementById('newCat').value;
+  const wrong = document.getElementById('newWrong').value.trim();
+  const right = document.getElementById('newRight').value.trim();
+  const rule  = document.getElementById('newRule').value.trim();
+  if (!wrong || !right) { alert('Заполните поля "Неправильно" и "Правильно"'); return; }
+  const newE = {id: nextId++, cat, wrong, right, rule: rule||'—'};
+  errors.push(newE);
+  srsState[newE.id] = {interval:0, due:0, reps:0, learned:false};
+  saveData();
+  buildQueue();
+  updateStats();
+  renderErrorList();
+  closeModal();
+  if (queue.length===1) showNext();
+}
+
+/* INIT */
+loadData();
+buildQueue();
+renderFilters();
+updateStats();
+renderErrorList();
+showNext();
+</script>
+</body>
+</html>
