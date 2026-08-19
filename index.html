@@ -129,6 +129,8 @@ header h1 span { color: var(--teal); }
 .badge-style     { background: var(--amber-soft);  color: var(--amber); }
 .badge-speaking  { background: var(--purple-soft); color: var(--purple); }
 .badge-structure { background: var(--green-soft);  color: var(--green); }
+.badge-reading   { background: var(--teal-soft);   color: var(--teal); }
+.badge-critical  { background: var(--red-soft);    color: var(--red); font-weight:700; }
 
 .card-question { font-size: 16px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
 .card-question s { color: var(--red); text-decoration-color: var(--red); }
@@ -357,8 +359,8 @@ header h1 span { color: var(--teal); }
 </div>
 
 <script>
-const CATS = {all:'Все', grammar:'Грамматика', vocabulary:'Лексика', style:'Стиль', speaking:'Speaking', structure:'Структура'};
-const BADGE = {grammar:'badge-grammar', vocabulary:'badge-vocabulary', style:'badge-style', speaking:'badge-speaking', structure:'badge-structure'};
+const CATS = {all:'Все', critical:'⚠️ Критично', grammar:'Грамматика', vocabulary:'Лексика', style:'Стиль', speaking:'Speaking', structure:'Структура', reading:'Reading'};
+const BADGE = {critical:'badge-critical', grammar:'badge-grammar', vocabulary:'badge-vocabulary', style:'badge-style', speaking:'badge-speaking', structure:'badge-structure', reading:'badge-reading'};
 const INTERVALS = [0, 1, 10, 1440, 4320, 14400]; // mins
 
 const DEFAULT_ERRORS = [
@@ -382,6 +384,14 @@ const DEFAULT_ERRORS = [
   {id:18, cat:'vocabulary', wrong:'good', right:'beneficial / advantageous / favourable', rule:'"Good" — уровень A2. В IELTS 7+: beneficial, advantageous, favourable, constructive.'},
   {id:19, cat:'vocabulary', wrong:'important', right:'essential / crucial / significant', rule:'"Important" — B1. Повысьте уровень: essential, crucial, significant, pivotal, paramount.'},
   {id:20, cat:'vocabulary', wrong:'easy', right:'effortless / straightforward / uncomplicated', rule:'"Easy" — A1. Альтернативы: effortless, straightforward, uncomplicated, accessible.'},
+  {id:21, cat:'reading', wrong:'Q14: выбрала A вместо C ("how a plant functions as protection for coastlines")', right:'Параграф C — про мангровые деревья: "trees and shrubs that help defend coastal areas by trapping sediment"', rule:'Параграф A — только общее вступление про CO2 и лёд, растений там нет. Проверяй, что параграф реально содержит ключевые слова вопроса, а не просто "похож по теме".'},
+  {id:22, cat:'reading', wrong:'Q15: выбрала E вместо A ("prediction about how long to stop noticing effects")', right:'Параграф A: "scientists forecasting that global warming would continue for around 40 years"', rule:'"Prediction" в вопросе = "forecasting" в тексте — это синоним-перефраз. Ищи не точное слово, а синонимы к нему.'},
+  {id:23, cat:'reading', wrong:'Q17: выбрала C вместо F ("technology used to locate areas most in need")', right:'Параграф F: "Using a Geographic Information System data mapping tool, the programme identified streets..."', rule:'GIS = "technology", "identified streets" = "locate areas in need". Не путай похожие по теме параграфы (C тоже про технологии, но другие).'},
+  {id:24, cat:'reading', wrong:'Q23: выбрала E вместо B (Susanna Tol) — "strategies which involve and help residents"', right:'Susanna Tol (парагр. C): "transition towards multifunctional approaches that engage and benefit communities"', rule:'"Engage and benefit communities" = "involve and help residents" — перефраз. В вопросах "who said" всегда сверяй ИМЯ рядом с цитатой, не полагайся на память "это было где-то там".'},
+  {id:25, cat:'reading', wrong:'Q24: выбрала C вместо F (Greg Spotts) — "reduce heat... vital for our survival"', right:'Greg Spotts: "Urban cooling is literally a matter of life and death for our future in LA"', rule:'"Life and death" = "vital for survival", "urban cooling" = "interventions which reduce heat". Всегда физически находи имя автора цитаты в тексте, а не угадывай по теме.'},
+  {id:26, cat:'critical', wrong:'"You are have", "we are understand ourselves", "It can depends"', right:'"You have", "we understand each other", "It can depend"', rule:'ПОВТОРЯЕТСЯ 3+ РАЗА за 3 недели (Writing 13.08, Speaking 13.08). Это не случайная ошибка — избыточный глагол-связка "to be" перед смысловым глаголом, и лишняя -s после модального глагола. Тренируй как рефлекс: modal (can/could/should) + глагол БЕЗ -s и БЕЗ "to be" перед ним.'},
+  {id:27, cat:'critical', wrong:'"this experience are really exist", "as they was before", "both is good"', right:'"this practice already exists", "as they were before", "both are good"', rule:'ПОВТОРЯЕТСЯ 3+ РАЗА. Согласование подлежащего и сказуемого (subject-verb agreement): единственное число → is/was/exists, множественное → are/were/exist. "They" всегда требует were/are, "both" всегда требует are.'},
+  {id:28, cat:'critical', wrong:'good, big fan, interesting, simple, important, obvious, positive thing', right:'exquisite/delectable, coffee enthusiast, intriguing/captivating, unpretentious, essential/crucial, evident/apparent, beneficial attribute', rule:'ПОВТОРЯЕТСЯ ВО ВСЕХ Speaking-тестах за 3 недели. Ты ЗНАЕШЬ сложные слова (проверено в карточках), но под таймером мозг откатывается к простым. Перед каждой Speaking-тренировкой выбирай 5 слов из словаря и заставляй себя вставить их в ответ, даже неуклюже — это строит автоматизм.'},
 ];
 
 let errors = [];
